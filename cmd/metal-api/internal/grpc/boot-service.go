@@ -77,7 +77,8 @@ func (b *BootService) Boot(ctx context.Context, req *v1.BootServiceBootRequest) 
 }
 
 func (b *BootService) Register(ctx context.Context, req *v1.BootServiceRegisterRequest) (*v1.BootServiceRegisterResponse, error) {
-	b.log.Info("register", "req", req)
+	// do not log the whole request, it contains the ipmi password
+	b.log.Info("register", "uuid", req.Uuid, "partition", req.PartitionId)
 	if req.Uuid == "" {
 		return nil, errors.New("uuid is empty")
 	}
@@ -308,7 +309,8 @@ func (b *BootService) SuperUserPassword(ctx context.Context, req *v1.BootService
 }
 
 func (b *BootService) Report(ctx context.Context, req *v1.BootServiceReportRequest) (*v1.BootServiceReportResponse, error) {
-	b.log.Info("report", "req", req)
+	// do not log the whole request, it contains the console password
+	b.log.Info("report", "uuid", req.Uuid)
 
 	// FIXME implement success handling
 
@@ -434,7 +436,8 @@ func (b *BootService) setBootOrderDisk(m *metal.Machine) {
 		},
 	}
 
-	b.log.Info("publish event", "event", evt, "command", *evt.Cmd)
+	// do not log the whole event, the command contains the ipmi credentials
+	b.log.Info("publish event", "command", evt.Cmd.Command, "target", evt.Cmd.TargetMachineID)
 	err := b.publisher.Publish(metal.TopicMachine.GetFQN(m.PartitionID), evt)
 	if err != nil {
 		b.log.Error("unable to send boot via hd, continue anyway", "error", err)
