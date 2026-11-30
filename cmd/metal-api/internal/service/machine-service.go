@@ -2240,7 +2240,8 @@ func (r *machineResource) updateFirmware(request *restful.Request, response *res
 		},
 	}
 
-	r.logger(request).Info("publish event", "event", evt, "command", *evt.Cmd)
+	// do not log the whole event, the command contains the ipmi credentials and presigned urls
+	r.logger(request).Info("publish event", "command", evt.Cmd.Command, "target", evt.Cmd.TargetMachineID)
 	err = r.Publish(metal.TopicMachine.GetFQN(m.PartitionID), evt)
 	if err != nil {
 		r.sendError(request, response, httperrors.InternalServerError(err))
@@ -2338,7 +2339,8 @@ func publishMachineCmd(logger *slog.Logger, m *metal.Machine, publisher bus.Publ
 		},
 	}
 
-	logger.Info("publish event", "event", evt, "command", *evt.Cmd)
+	// do not log the whole event, the command contains the ipmi credentials
+	logger.Info("publish event", "command", evt.Cmd.Command, "target", evt.Cmd.TargetMachineID)
 	err := publisher.Publish(metal.TopicMachine.GetFQN(m.PartitionID), evt)
 	if err != nil {
 		return err
